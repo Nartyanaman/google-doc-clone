@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Your Documents</h2>
+<form action="{{ url_for('new_doc') }}" method="post" style="margin-bottom:10px;">
+  <input name="title" placeholder="New doc title">
+  <button type="submit">Create</button>
+</form>
+
+<ul>
+  {% for doc in docs %}
+    <li>
+      <strong>{{ doc.title }}</strong>
+      — <a href="{{ url_for('edit_doc', doc_id=doc.id) }}">Open</a>
+      — <form action="{{ url_for('delete_doc', doc_id=doc.id) }}" method="post" style="display:inline;">
+          <button type="submit">Delete</button>
+        </form>
+      — <a href="{{ url_for('download_pdf', doc_id=doc.id) }}">Download PDF</a>
+      — <button onclick="share({{ doc.id }})">Share</button>
+    </li>
+  {% else %}
+    <li>No docs yet.</li>
+  {% endfor %}
+</ul>
+
+<script>
+function share(docId){
+  const mode = prompt("Share mode: 'view' or 'edit'", "view");
+  if(!mode) return;
+  fetch(`/doc/${docId}/share`, {method:"POST", body: new URLSearchParams({mode})})
+    .then(r=>r.json()).then(j=>{ if(j.share_url) alert("Share URL: "+j.share_url); else alert("Error"); });
+}
+</script>
+
+<p><a href="{{ url_for('logout') }}">Logout</a></p>
+{% endblock %}
